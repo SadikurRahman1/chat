@@ -1,3 +1,7 @@
 abstract class ThemeEvent {}
 
-class ThemeDarkedMode extends ThemeEvent {}
+class ThemeChanged extends ThemeEvent {
+	ThemeChanged(this.isDark);
+
+	final bool isDark;
+}

@@ -2,8 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:minimal_messenger/bloc/theme_bloc.dart';
 import 'package:minimal_messenger/bloc/theme_event.dart';
+import 'package:minimal_messenger/bloc/theme_state.dart';
 import 'package:minimal_messenger/theme/theme_manager.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -21,42 +22,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         centerTitle: true,
         title: const Text("Settings"),
-        backgroundColor: Colors.transparent,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         elevation: 0,
-        foregroundColor: Colors.grey,
+        foregroundColor: Colors.white,
       ),
-      body: GestureDetector(
-        onTap: () {
-          setState(() {
-            switchResult = !switchResult;
-          });
-          if (switchResult) {
-            ThemeManager.saveTheme(true);
-          } else {
-            ThemeManager.saveTheme(false);
-          }
-          context.read<ThemeBloc>().add(ThemeDarkedMode());
-        },
-        child: Container(
-          margin: const EdgeInsets.all(25.0),
-          padding: const EdgeInsets.all(15.0),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.secondary,
-            borderRadius: const BorderRadius.all(
-              Radius.circular(15),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      body: BlocBuilder<ThemeBloc, ThemeState>(
+        builder: (context, state) {
+          final bool isDark = state is ThemeInitState ? state.isDark : switchResult;
+          return ListView(
+            padding: const EdgeInsets.all(20),
             children: [
-              const Text("Dark Mode"),
-              CupertinoSwitch(
-                value: switchResult,
-                onChanged: (value) {},
+              Card(
+                color: Theme.of(context).colorScheme.secondary,
+                child: SwitchListTile.adaptive(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
+                  title: const Text("Dark Mode"),
+                  subtitle: const Text("Use a darker messenger-style palette"),
+                  value: isDark,
+                  onChanged: (value) {
+                    setState(() {
+                      switchResult = value;
+                    });
+                    context.read<ThemeBloc>().add(ThemeChanged(value));
+                  },
+                ),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }

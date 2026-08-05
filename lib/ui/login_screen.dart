@@ -15,6 +15,15 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final FirebaseAuth user = locator.get();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
 
   Future<void> signIn(String email, String password) async {
     final authUser = AuthServices(locator.get(), locator.get());
@@ -44,81 +53,88 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var emailController = TextEditingController();
-    var passwordController = TextEditingController();
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.message,
-                color: Theme.of(context).colorScheme.primary,
-                size: 60,
-              ),
-              const SizedBox(
-                height: 40,
-              ),
-              Text(
-                "Welcome back, You've been missed",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              MyTextField(
-                hint: "Email",
-                obsecure: false,
-                controller: emailController,
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              MyTextField(
-                hint: "Password",
-                obsecure: true,
-                controller: passwordController,
-              ),
-              const SizedBox(
-                height: 25,
-              ),
-              MyButton(
-                text: "Login",
-                onTap: () async {
-                  await signIn(emailController.text.trim(),
-                      passwordController.text.trim());
-                },
-              ),
-              const SizedBox(
-                height: 25,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "Not a member? ",
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
                   ),
-                  GestureDetector(
-                    onTap: widget.callBack,
-                    child: Text(
-                      "Register now",
+                  child: Icon(
+                    Icons.message_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 56,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Text(
+                  "Welcome back",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.inversePrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "Sign in to continue chatting.",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                MyTextField(
+                  hint: "Email",
+                  obsecure: false,
+                  controller: emailController,
+                ),
+                const SizedBox(height: 12),
+                MyTextField(
+                  hint: "Password",
+                  obsecure: true,
+                  controller: passwordController,
+                ),
+                const SizedBox(height: 24),
+                MyButton(
+                  text: "Login",
+                  onTap: () async {
+                    await signIn(emailController.text.trim(),
+                        passwordController.text.trim());
+                  },
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Not a member? ",
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    GestureDetector(
+                      onTap: widget.callBack,
+                      child: Text(
+                        "Register now",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.inversePrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

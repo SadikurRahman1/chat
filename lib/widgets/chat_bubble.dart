@@ -1,6 +1,5 @@
 import 'package:chat_bubbles/bubbles/bubble_special_two.dart';
 import 'package:flutter/material.dart';
-import 'package:minimal_messenger/theme/theme_manager.dart';
 
 class ChatBubble extends StatelessWidget {
   const ChatBubble({
@@ -13,18 +12,18 @@ class ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isDarkMode = ThemeManager.readTheme();
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return BubbleSpecialTwo(
       tail: true,
       text: message,
-      isSender: isCurrentUser ? true : false,
+      isSender: isCurrentUser,
       color: isCurrentUser
           ? isDarkMode
-              ? Colors.green.shade600
-              : Colors.green.shade500
+              ? Colors.blue.shade400
+              : Colors.blue.shade600
           : isDarkMode
               ? Colors.grey.shade800
-              : Colors.grey.shade200,
+              : Colors.white,
       textStyle: TextStyle(
         color: isCurrentUser
             ? Colors.white

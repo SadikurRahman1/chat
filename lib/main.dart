@@ -5,6 +5,7 @@ import 'package:minimal_messenger/DI/service_locator.dart';
 import 'package:minimal_messenger/bloc/theme_bloc.dart';
 import 'package:minimal_messenger/bloc/theme_state.dart';
 import 'package:minimal_messenger/services/auth/auth_gate.dart';
+import 'package:minimal_messenger/theme/dark_mode.dart';
 import 'package:minimal_messenger/theme/light_mode.dart';
 import 'firebase_options.dart';
 
@@ -33,14 +34,18 @@ class MyApp extends StatelessWidget {
         if (state is ThemeInitState) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
-            theme: state.initTheme,
-            home: AuthGate(),
+            theme: lightMode,
+            darkTheme: darkMode,
+            themeMode: state.isDark ? ThemeMode.dark : ThemeMode.light,
+            home: const AuthGate(),
           );
         }
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: lightMode,
-          home: AuthGate(),
+          darkTheme: darkMode,
+          themeMode: ThemeMode.light,
+          home: const AuthGate(),
         );
       },
     );

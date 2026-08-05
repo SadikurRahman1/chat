@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "39895579380",
+    "firebase_url": "https://kids-10-default-rtdb.firebaseio.com",
+    "project_id": "kids-10",
+    "storage_bucket": "kids-10.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39895579380:android:014db1e2eb93f5a740bca1",
+        "android_client_info": {
+          "package_name": "com.example.kids"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRaj1bo3jkadjNddDZILvOqcbIdWn34DU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39895579380:android:c83531c3e5080aef40bca1",
+        "android_client_info": {
+          "package_name": "com.example.minimal_messenger"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRaj1bo3jkadjNddDZILvOqcbIdWn34DU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

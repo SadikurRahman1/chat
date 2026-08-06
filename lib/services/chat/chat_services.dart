@@ -10,42 +10,26 @@ class ChatService {
 
   Stream<List<Map<String, dynamic>>> getuserStream() {
     return database.collection('Users').snapshots().map((snapshot) {
-      return snapshot.docs.map((doc) {
-        final user = doc.data();
-        return user;
-      }).toList();
+      return snapshot.docs.map((doc) => doc.data()).toList();
     });
   }
 
   String getChatRoomId(String userID, String otherUserID) {
-    final List<String> ids = [userID, otherUserID];
-    ids.sort();
+    final ids = [userID, otherUserID]..sort();
     return ids.join("_");
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> getChatRooms() {
-    return database.collection('chat_rooms').snapshots();
+    return database.collection("chat_rooms").snapshots();
   }
 
-  Future<void> markChatAsSeen(String otherUserID) async {
-    final String? currentUserID = _auth.currentUser?.uid;
-    if (currentUserID == null) return;
+  Future<void> sendMessage(String receiverID, String message) async {
+    final currentUser = _auth.currentUser!;
+    final currentUserID = currentUser.uid;
+    final currentUserEmail = currentUser.email!;
+    final timeStamp = Timestamp.now();
 
-    await database.collection('chat_rooms').doc(getChatRoomId(currentUserID, otherUserID)).set(
-      {
-        'lastSeenBy': FieldValue.arrayUnion([currentUserID]),
-        'seenAt.$currentUserID': Timestamp.now(),
-      },
-      SetOptions(merge: true),
-    );
-  }
-
-  Future<void> sendMessage(String receiverID, message) async {
-    final String currentUserID = _auth.currentUser!.uid;
-    final String currentUserEmail = _auth.currentUser!.email!;
-    final Timestamp timeStamp = Timestamp.now();
-
-    Message newMessage = Message(
+    final newMessage = Message(
       message,
       receiverID,
       currentUserEmail,
@@ -53,37 +37,66 @@ class ChatService {
       timeStamp,
     );
 
-    final String chatRoomId = getChatRoomId(currentUserID, receiverID);
+    final chatRoomId = getChatRoomId(currentUserID, receiverID);
+    final chatRoomRef = database.collection("chat_rooms").doc(chatRoomId);
 
-    await database.collection("chat_rooms").doc(chatRoomId).set(
-      {
-        'participants': [currentUserID, receiverID],
-        'lastMessage': message,
-        'lastMessageTime': timeStamp,
-        'lastSenderId': currentUserID,
-        'lastSeenBy': [currentUserID],
-        'seenAt.$currentUserID': timeStamp,
-      },
-      SetOptions(merge: true),
-    );
+    final room = await chatRoomRef.get();
 
-    await database
+    if (!room.exists) {
+      await chatRoomRef.set({
+        "participants": [currentUserID, receiverID],
+        "lastMessage": message,
+        "lastMessageTime": timeStamp,
+        "lastSenderId": currentUserID,
+
+        "seenAt": {
+          currentUserID: timeStamp,
+          receiverID: null,
+        },
+
+        "unreadCount": {
+          currentUserID: 0,
+          receiverID: 1,
+        }
+      });
+    } else {
+      await chatRoomRef.update({
+        "lastMessage": message,
+        "lastMessageTime": timeStamp,
+        "lastSenderId": currentUserID,
+
+        "seenAt.$currentUserID": timeStamp,
+        "seenAt.$receiverID": null,
+
+        "unreadCount.$currentUserID": 0,
+        "unreadCount.$receiverID": FieldValue.increment(1),
+      });
+    }
+
+    await chatRoomRef.collection("message").add(newMessage.toMap());
+  }
+
+  Future<void> markChatAsSeen(String otherUserID) async {
+    final currentUserID = _auth.currentUser?.uid;
+
+    if (currentUserID == null) return;
+
+    final chatRoomId = getChatRoomId(currentUserID, otherUserID);
+
+    await database.collection("chat_rooms").doc(chatRoomId).update({
+      "seenAt.$currentUserID": Timestamp.now(),
+      "unreadCount.$currentUserID": 0,
+    });
+  }
+
+  Stream<QuerySnapshot> getMessage(String userID, String otherUserID) {
+    final chatRoomId = getChatRoomId(userID, otherUserID);
+
+    return database
         .collection("chat_rooms")
         .doc(chatRoomId)
         .collection("message")
-        .add(
-          newMessage.toMap(),
-        );
-  }
-
-  Stream<QuerySnapshot> getMessage(String userID, otherUserID) {
-    String chatRoomID = getChatRoomId(userID, otherUserID);
-
-    return database
-        .collection('chat_rooms')
-        .doc(chatRoomID)
-        .collection("message")
-        .orderBy("timeStamp", descending: false)
+        .orderBy("timeStamp")
         .snapshots();
   }
 }

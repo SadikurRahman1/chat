@@ -22,11 +22,13 @@ class MyTextField extends StatelessWidget {
         obscureText: obsecure,
         decoration: InputDecoration(
           enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30.0),
             borderSide: BorderSide(
               color: Theme.of(context).colorScheme.tertiary,
             ),
           ),
           focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30.0),
             borderSide: BorderSide(
               color: Theme.of(context).colorScheme.primary,
             ),

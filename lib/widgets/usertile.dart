@@ -11,6 +11,8 @@ class UserTile extends StatelessWidget {
     required this.isActive,
     required this.isLastMessageUnread,
     required this.onTap,
+    required this.unreadCount,
+    required this.isSender,
   });
 
   final String name;
@@ -20,6 +22,8 @@ class UserTile extends StatelessWidget {
   final bool isActive;
   final bool isLastMessageUnread;
   final void Function()? onTap;
+  final int unreadCount;
+  final bool isSender;
 
   String _formatTime(DateTime dateTime) {
     final int hour = dateTime.hour;
@@ -93,16 +97,17 @@ class UserTile extends StatelessWidget {
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.inversePrimary,
                       fontWeight: FontWeight.w600,
+                      fontSize: 16,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  Text( isSender ? "You: $lastMessage" :
                     lastMessage,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: 12,
+                      fontSize: 14,
                       fontWeight: isLastMessageUnread ? FontWeight.bold : FontWeight.w400,
                     ),
                   ),
@@ -110,24 +115,64 @@ class UserTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
+            // Column(
+            //   crossAxisAlignment: CrossAxisAlignment.end,
+            //   children: [
+            //     Text(
+            //       dateTime == null ? '' : _formatTime(dateTime),
+            //       style: TextStyle(
+            //         color: Theme.of(context).colorScheme.primary,
+            //         fontSize: 11,
+            //         fontWeight: FontWeight.w400,
+            //       ),
+            //     ),
+            //     const SizedBox(height: 8),
+            //     Icon(
+            //       Icons.chevron_right_rounded,
+            //       color: Theme.of(context).colorScheme.primary,
+            //     ),
+            //   ],
+            // ),
             Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  dateTime == null ? '' : _formatTime(dateTime),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ],
-            ),
+  crossAxisAlignment: CrossAxisAlignment.end,
+  children: [
+    Text(
+      dateTime == null ? '' : _formatTime(dateTime),
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.primary,
+        fontSize: 11,
+        fontWeight: isLastMessageUnread
+            ? FontWeight.bold
+            : FontWeight.w400,
+      ),
+    ),
+    const SizedBox(height: 8),
+
+    if (isLastMessageUnread)
+      Container(
+        width: 22,
+        height: 22,
+        decoration: const BoxDecoration(
+          color: Colors.blue,
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          unreadCount.toString(),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      )
+    else
+      Icon(
+        Icons.chevron_right_rounded,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+  ],
+)
           ],
         ),
       ),

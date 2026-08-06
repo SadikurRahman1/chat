@@ -70,9 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          Expanded(
-            child: BuildUserList(searchQuery: searchQuery),
-          ),
+          Expanded(child: BuildUserList(searchQuery: searchQuery)),
         ],
       ),
     );
@@ -112,9 +110,7 @@ class BuildUserList extends StatelessWidget {
                     fontSize: 20,
                   ),
                 ),
-                const SizedBox(
-                  width: 5,
-                ),
+                const SizedBox(width: 5),
                 SpinKitWanderingCubes(
                   color: Theme.of(context).colorScheme.primary,
                   size: 30.0,
@@ -167,31 +163,49 @@ class BuilduserStreamList extends StatelessWidget {
     }
 
     final String otherUserId = userData['uid']?.toString() ?? '';
-    final String chatRoomId = _chatService.getChatRoomId(currentUserId, otherUserId);
+    final String chatRoomId = _chatService.getChatRoomId(
+      currentUserId,
+      otherUserId,
+    );
 
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance.collection('chat_rooms').doc(chatRoomId).snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('chat_rooms')
+          .doc(chatRoomId)
+          .snapshots(),
       builder: (context, roomSnapshot) {
         final roomData = roomSnapshot.data?.data() ?? const <String, dynamic>{};
-        final String name = (userData['name'] ?? '').toString().trim().isNotEmpty
+        final String name =
+            (userData['name'] ?? '').toString().trim().isNotEmpty
             ? userData['name'].toString()
             : userData['email'].toString();
         final String imageUrl = userData['photoUrl']?.toString() ?? '';
         final bool isActive = userData['active'] == true;
         final String lastMessage = (roomData['lastMessage'] ?? '').toString();
         final String lastSenderId = (roomData['lastSenderId'] ?? '').toString();
-        final Timestamp? lastMessageTime = roomData['lastMessageTime'] as Timestamp?;
+        final Timestamp? lastMessageTime =
+            roomData['lastMessageTime'] as Timestamp?;
         final Map<String, dynamic> seenAtMap = roomData['seenAt'] is Map
             ? roomData['seenAt'] as Map<String, dynamic>
             : const <String, dynamic>{};
-        final dynamic seenAtValue = seenAtMap[currentUserId] ?? seenAtMap[currentUserId.toString()];
+        final dynamic seenAtValue =
+            seenAtMap[currentUserId] ?? seenAtMap[currentUserId.toString()];
         final Timestamp? seenAt = seenAtValue is Timestamp ? seenAtValue : null;
-        final bool isLastMessageUnread = lastMessage.isNotEmpty &&
+        final bool isLastMessageUnread =
+            lastMessage.isNotEmpty &&
             lastMessageTime != null &&
             lastSenderId.isNotEmpty &&
             lastSenderId != currentUserId &&
-            (seenAt == null || lastMessageTime.toDate().isAfter(seenAt.toDate()));
+            (seenAt == null ||
+                lastMessageTime.toDate().isAfter(seenAt.toDate()));
 
+        final Map<String, dynamic> unreadMap = roomData['unreadCount'] is Map
+            ? Map<String, dynamic>.from(roomData['unreadCount'])
+            : {};
+
+        final int unreadCount = unreadMap[currentUserId] ?? 0;
+        bool isSender = lastSenderId == currentUserId;
+// i send recever naki sender 
         return UserTile(
           name: name,
           lastMessage: lastMessage,
@@ -199,14 +213,14 @@ class BuilduserStreamList extends StatelessWidget {
           timestamp: lastMessageTime,
           isActive: isActive,
           isLastMessageUnread: isLastMessageUnread,
+          unreadCount: unreadCount,
+          isSender: isSender,
           onTap: () {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => ChatScreen(
-                  receiverEmail: name,
-                  receiverId: otherUserId,
-                ),
+                builder: (context) =>
+                    ChatScreen(receiverEmail: name, receiverId: otherUserId),
               ),
             );
           },
